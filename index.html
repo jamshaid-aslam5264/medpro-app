@@ -272,6 +272,10 @@ nav{flex:1;padding:4px 8px;overflow-y:auto}
 .disc-input-wrap input:focus{border-color:var(--purple);box-shadow:0 0 0 2px rgba(139,92,246,.12)}
 
 /* DISTRIBUTOR */
+.stock-table th:last-child,.stock-table td:last-child{position:sticky;right:0;z-index:2;box-shadow:-8px 0 12px rgba(0,0,0,.35)}
+.stock-table td:last-child{background:var(--s2)}
+.stock-table th:last-child{background:var(--s1)}
+.stock-table td:last-child .bsm{padding:6px 10px;font-size:12px}
 .dist-box{background:rgba(249,115,22,.05);border:1px solid rgba(249,115,22,.18);border-radius:11px;padding:14px}
 .dist-title{font-size:11px;font-weight:700;color:var(--orange2);margin-bottom:10px;font-family:var(--font2);letter-spacing:.04em;text-transform:uppercase}
 .dist-title span{color:var(--text3);font-weight:500;text-transform:none}
@@ -427,7 +431,7 @@ nav{flex:1;padding:4px 8px;overflow-y:auto}
     <div class="sb-head">
       <div class="sb-brand">
         <div id="sbLogoWrap"><div class="sb-logo-def">💊</div></div>
-        <div><div class="sb-bname" id="sbStoreName">MedPro</div><div class="sb-bver">v10.0 Pro</div></div>
+        <div><div class="sb-bname" id="sbStoreName">MedPro</div><div class="sb-bver">v15.0 Pro</div></div>
       </div>
     </div>
     <div class="sb-user">
@@ -847,8 +851,8 @@ function buildUI(){
           <select class="fsel" onchange="renderStock(document.getElementById('ss').value,this.value)"><option value="">All Types</option><option>Medical Store</option><option>Animal Store</option></select>
           <button class="btn btn-g no-print" onclick="expCSV()" style="padding:8px 14px;font-size:11px;white-space:nowrap">📥 CSV</button>
         </div>
-        <div class="tw" style="overflow-x:auto"><table>
-          <thead><tr><th>Photo</th><th>Medicine</th><th>Company</th><th>Formula</th><th>Barcode</th><th>Buy</th><th>Retail</th><th>Wholesale</th><th>Stock</th><th>Shelf</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+        <div class="tw" style="overflow-x:auto"><table class="stock-table">
+          <thead><tr><th>Photo</th><th>Medicine</th><th>Company</th><th>Distributor</th><th>Formula</th><th>Barcode</th><th>Buy</th><th>Retail</th><th>Wholesale</th><th>Stock</th><th>Shelf</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody id="stockTb"></tbody>
         </table></div>
       </div>
@@ -1318,7 +1322,7 @@ function renderStock(search='',store=''){
   if(search)m=m.filter(x=>x.name.toLowerCase().includes(search.toLowerCase())||(x.barcode&&x.barcode.includes(search))||(x.company&&x.company.toLowerCase().includes(search.toLowerCase()))||(x.formula&&x.formula.toLowerCase().includes(search.toLowerCase()))||(x.distributor&&x.distributor.toLowerCase().includes(search.toLowerCase())));
   if(store)m=m.filter(x=>x.store===store);
   const tb=document.getElementById('stockTb');if(!tb)return;
-  if(!m.length){tb.innerHTML='<tr><td colspan="13" style="text-align:center;color:var(--text3);padding:36px;font-family:var(--font2)">No medicines found</td></tr>';return;}
+  if(!m.length){tb.innerHTML='<tr><td colspan="14" style="text-align:center;color:var(--text3);padding:36px;font-family:var(--font2)">No medicines found</td></tr>';return;}
   tb.innerHTML=m.map(x=>{
     const s=getSt(x.expiry);const pct=Math.min(x.qty,100);
     const bc2=x.qty>20?'var(--green)':x.qty>10?'var(--yellow)':'var(--red)';
@@ -1328,6 +1332,7 @@ function renderStock(search='',store=''){
       <td>${img}</td>
       <td><div class="mn">${x.name}</div><div class="ms">${x.type} · ${x.store}${x.distributor?' · 🚚 '+escH(x.distributor):''}</div></td>
       <td style="font-size:11px;font-family:var(--font2)">${x.company}</td>
+      <td style="font-size:11px;font-family:var(--font2);color:var(--orange2);white-space:nowrap">${x.distributor?'🚚 '+escH(x.distributor)+(x.distributorPhone?'<div class="ms">'+escH(x.distributorPhone)+'</div>':''):'<span style="color:var(--text3)">—</span>'}</td>
       <td style="font-size:10px;color:var(--text3)">${x.formula||'—'}</td>
       <td style="font-family:var(--mono);font-size:10px;color:var(--text3)">${x.barcode||'—'}</td>
       <td style="font-family:var(--mono);font-size:11px">Rs.${x.purchase}</td>
